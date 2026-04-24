@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Tabel Periodik Ultimate Gacor</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="cursor-glow"></div>
+<canvas id="bg-canvas"></canvas>
+
+<div class="container">
+  <header>
+    <div class="header-title" data-text="TABEL PERIODIK">TABEL PERIODIK</div>
+    <div class="header-sub">Sistem Eksplorasi Unsur Kimia</div>
+    <div class="header-line"></div>
+  </header>
+
+  <div class="controls">
+    <div class="search-box">
+      <span class="search-icon">⚗</span>
+      <input type="text" id="search" placeholder="Cari unsur, simbol...">
+    </div>
+    <div class="temp-control">
+      <span class="temp-label">SISTEM SUHU:</span>
+      <input type="range" id="temp-slider" min="0" max="6000" value="298" step="10">
+      <span class="temp-value" id="temp-display">298 K</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item active-filter" onclick="setFilter('all',this)" data-filter="all">
+      <div class="legend-dot" style="background:#fff"></div><span class="legend-text">SEMUA UNSUR (<span id="selected-count">118</span>)</span>
+    </div>
+    <div class="legend-item" onclick="setFilter('alkali',this)"><div class="legend-dot" style="background:var(--alkali)"></div><span class="legend-text">Alkali</span></div>
+    <div class="legend-item" onclick="setFilter('alkaline',this)"><div class="legend-dot" style="background:var(--alkaline)"></div><span class="legend-text">Alkali Tanah</span></div>
+    <div class="legend-item" onclick="setFilter('transition',this)"><div class="legend-dot" style="background:var(--transition)"></div><span class="legend-text">Transisi</span></div>
+    <div class="legend-item" onclick="setFilter('post-transition',this)"><div class="legend-dot" style="background:var(--post-transition)"></div><span class="legend-text">Post-Transisi</span></div>
+    <div class="legend-item" onclick="setFilter('metalloid',this)"><div class="legend-dot" style="background:var(--metalloid)"></div><span class="legend-text">Metaloid</span></div>
+    <div class="legend-item" onclick="setFilter('nonmetal',this)"><div class="legend-dot" style="background:var(--nonmetal)"></div><span class="legend-text">Nonlogam</span></div>
+    <div class="legend-item" onclick="setFilter('halogen',this)"><div class="legend-dot" style="background:var(--halogen)"></div><span class="legend-text">Halogen</span></div>
+    <div class="legend-item" onclick="setFilter('noble',this)"><div class="legend-dot" style="background:var(--noble)"></div><span class="legend-text">Gas Mulia</span></div>
+    <div class="legend-item" onclick="setFilter('lanthanide',this)"><div class="legend-dot" style="background:var(--lanthanide)"></div><span class="legend-text">Lantanida</span></div>
+    <div class="legend-item" onclick="setFilter('actinide',this)"><div class="legend-dot" style="background:var(--actinide)"></div><span class="legend-text">Aktinida</span></div>
+  </div>
+
+  <div class="table-wrapper">
+    <div class="periodic-table" id="periodic-table"></div>
+  </div>
+</div>
+
+<div id="modal-overlay" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+  <div class="modal" id="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header" id="modal-header">
+      <div class="modal-symbol-box" id="modal-symbol-box">
+        <div class="modal-atomic-num" id="modal-atomic-num"></div>
+        <div class="modal-sym" id="modal-sym"></div>
+      </div>
+      <div class="modal-el-name-box">
+        <div class="modal-el-name" id="modal-el-name"></div>
+        <div class="modal-category" id="modal-category"></div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('modal-overlay').style.display='none'">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchTab('info',this)">INFORMASI DATA</button>
+        <button class="modal-tab" onclick="switchTab('properties',this)">PROPERTI FISIK</button>
+        <button class="modal-tab" onclick="switchTab('structure',this)">SIMULASI ATOM (LIVE)</button>
+      </div>
+
+      <div class="tab-content active" id="tab-info">
+        <div class="modal-grid">
+          <div class="modal-stat"><div class="modal-stat-label">Nomor Atom</div><div class="modal-stat-value" id="m-number"></div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Massa Atom</div><div class="modal-stat-value" id="m-mass"></div><div class="modal-stat-unit">u</div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Fase (Saat Ini)</div><div class="modal-stat-value" id="m-phase"></div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Periode</div><div class="modal-stat-value" id="m-period"></div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Golongan</div><div class="modal-stat-value" id="m-group"></div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Konfigurasi</div><div class="modal-stat-value" id="m-config" style="font-size:14px"></div></div>
+        </div>
+        <div class="modal-desc" id="modal-desc"></div>
+      </div>
+
+      <div class="tab-content" id="tab-properties">
+        <div class="modal-grid">
+          <div class="modal-stat"><div class="modal-stat-label">Titik Leleh</div><div class="modal-stat-value"><span id="m-melt" class="counter">0</span><span class="modal-stat-unit">K</span></div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Titik Didih</div><div class="modal-stat-value"><span id="m-boil" class="counter">0</span><span class="modal-stat-unit">K</span></div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Keelektronegatifan</div><div class="modal-stat-value" id="m-electro"></div><div class="modal-stat-unit">Pauling</div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Densitas</div><div class="modal-stat-value" id="m-density"></div><div class="modal-stat-unit">g/cm³</div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Jari-jari Atom</div><div class="modal-stat-value"><span id="m-radius" class="counter">0</span><span class="modal-stat-unit">pm</span></div></div>
+          <div class="modal-stat"><div class="modal-stat-label">Energi Ionisasi</div><div class="modal-stat-value"><span id="m-ionization" class="counter">0</span><span class="modal-stat-unit">kJ/mol</span></div></div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-structure">
+        <div class="structure-layout">
+          <div class="bohr-container">
+            <canvas id="bohr-canvas" width="300" height="300"></canvas>
+          </div>
+          <div class="config-panel">
+            <div class="config-label">DISTRIBUSI KULIT ELEKTRON (K, L, M, N...)</div>
+            <div class="config-visual" id="shell-visual"></div>
+            <div style="margin-top:20px; font-size:12px; color:rgba(255,255,255,0.5); line-height:1.6;">
+              * Animasi di atas merupakan representasi model Bohr. Elektron pada tabel ini di-render secara real-time dan berotasi dengan kecepatan proporsional terhadap jarak dari inti atom.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
